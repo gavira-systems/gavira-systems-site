@@ -408,7 +408,7 @@
       el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
     // Cards tilt a little toward the pointer, like paper on a desk.
-    $$('.stage .card, .stage .tool, .stage .panel').forEach((el) => {
+    $$('.stage .card, .stage .tool, .stage .panel, .kit .card').forEach((el) => {
       el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = `perspective(700px) rotateX(${f(-y * 6)}deg) rotateY(${f(x * 8)}deg) translateY(-3px)`; });
       el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
@@ -425,6 +425,17 @@
   $('.close', film).addEventListener('click', () => film.close());
   film.addEventListener('click', (e) => { if (e.target === film) film.close(); });
   film.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
+
+  // ---------- the real screen behind a tool: a phone gets the phone screen ----------
+  const shot = $('#shot'), shotImg = $('img', shot);
+  $$('[data-shot]').forEach((b) => b.addEventListener('click', () => {
+    shotImg.src = `img/tool-${b.dataset.shot}${docW() < 700 ? '-phone' : ''}.webp`; shotImg.alt = b.dataset.alt;
+    $('p', shot).textContent = b.dataset.note || 'Sample data. No real person or business appears here.';
+    shot.showModal();
+  }));
+  $('.close', shot).addEventListener('click', () => shot.close());
+  shot.addEventListener('click', (e) => { if (e.target === shot) shot.close(); });
+  shot.addEventListener('close', () => shotImg.removeAttribute('src'));
 
   // ---------- header: tone over dark sections, and where you are ----------
   const top = $('#top');

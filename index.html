@@ -273,10 +273,10 @@
   .stage .art:nth-of-type(2n) { animation-delay: -2.4s; } .stage .art:nth-of-type(3n) { animation-delay: -4.6s; }
   .card { z-index: 3; width: clamp(220px, 21vw, 300px); background: var(--paper); color: var(--onyx); border: 1px solid #2a2c27; border-radius: 6px; padding: 14px 16px; font-size: 13.5px; line-height: 1.45; box-shadow: var(--lift-sm); }
   .dark .card { background: #133236; color: var(--cream); border-color: #2d4c4f; box-shadow: 0 8px 12px -8px rgba(0,0,0,.6); }
-  .card h3 { display: flex; justify-content: space-between; gap: 10px; font: 900 11px/1.3 Lato, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
-  .card h3 span { color: var(--ink2); font-weight: 700; letter-spacing: .08em; }
-  .dark .card h3 { color: var(--gold); }
-  .dark .card h3 span { color: #8fa3a0; }
+  .card :is(h3,h4) { display: flex; justify-content: space-between; gap: 10px; font: 900 11px/1.3 Lato, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .card :is(h3,h4) span { color: var(--ink2); font-weight: 700; letter-spacing: .08em; }
+  .dark .card :is(h3,h4) { color: var(--gold); }
+  .dark .card :is(h3,h4) span { color: #8fa3a0; }
   .card b { display: block; font-size: 15px; line-height: 1.3; }
   .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
   .dark .kv { border-top-color: #284446; }
@@ -322,6 +322,36 @@
   .tool svg { width: 40px; height: 40px; flex: none; }
   .tool svg path { fill: none; stroke: var(--onyx); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .tool b { display: block; font-size: 13.5px; }
+
+  /* the kit: five smaller tools, each a name, a plain line and two cards */
+  .kit { padding: clamp(110px, 16vh, 180px) 0 clamp(60px, 9vh, 100px); border-top: 1px solid var(--line); }
+  .kit-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 30px 50px; align-items: end; }
+  .kit-row { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 40px clamp(40px, 6vw, 100px); align-items: center; padding: clamp(64px, 10vh, 112px) 0; }
+  .kit-row + .kit-row { border-top: 1px solid var(--line); }
+  .kit-row:nth-of-type(even) .kit-say { order: 2; }
+  /* where the words are on the left, the thread starts in the gap beside the cards, clear of the name */
+  @media (min-width: 1000px) {
+    .kit-lede { position: relative; align-self: stretch; display: flex; align-items: flex-end; }
+    .kit-lede .node { position: absolute; left: -26px; top: 0; margin: 0; }
+    .kit-lede .turn { position: absolute; left: -21px; bottom: 0; width: 1px; height: 1px; }
+    .kit-say { position: relative; }
+    .kit-row:nth-of-type(odd) .node.lead { position: absolute; right: calc(clamp(40px, 6vw, 100px) / -2 - 5.5px); top: 0; margin: 0; }
+  }
+  .kit-say h3 { margin: 16px 0 20px; font-size: clamp(42px, 5.4vw, 88px); }
+  .kit-say p.plain { max-width: 44ch; color: var(--ink2); }
+  .kit-say p.plain + p.plain { margin-top: 10px; }
+  .kit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 28px; }
+  .kit-foot .state { font-size: 13.5px; color: var(--ink2); }
+  .kit-desk { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: start; }
+  .kit-desk .card { position: relative; width: auto; }
+  .kit-desk .card:nth-of-type(2) { margin-top: 84px; }
+  .kit-desk .art { position: absolute; right: 8%; top: -34px; width: clamp(76px, 7.4vw, 108px); }
+  .kit-desk .card { transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+  .shot-dialog { border: 0; padding: 0; background: transparent; width: min(1180px, 94vw); max-width: none; max-height: none; margin: auto; overflow: visible; color: var(--cream); }
+  .shot-dialog::backdrop { background: rgba(6,22,24,.9); }
+  .shot-dialog img { width: auto; max-width: 100%; max-height: 82vh; margin: 0 auto; border-radius: 8px; }
+  .shot-dialog p { margin-top: 12px; text-align: center; font-size: 14px; color: #c9d4d1; }
+  .shot-dialog .close { top: -50px; right: 0; }
 
   /* who it's for */
   .who { padding: clamp(110px, 16vh, 180px) 0; }
@@ -463,8 +493,14 @@
     .scene-top { flex-direction: column; } .scene-top .plain { text-align: left; }
     .vertical { grid-template-columns: 1fr; } .vertical .tags { justify-content: flex-start; }
     .terms { grid-template-columns: 1fr; }
+    .kit-lede .turn { display: none; }
+    .kit-top, .kit-row { grid-template-columns: minmax(0, 1fr); }
+    .kit-row:nth-of-type(even) .kit-say { order: 0; }
+    .kit-desk .art, .kit-desk .cap { display: none; }
+    .kit-desk .card:nth-of-type(2) { margin-top: 0; }
   }
   @media (max-width: 700px) {
+    .kit-desk { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .ln { width: auto; }
     .menu-btn { display: inline-flex; }
     .top .talk { display: none; }
@@ -722,6 +758,32 @@
       </div>
     </div>
   </section>
+
+  <section class="kit" id="tools" aria-labelledby="tools-name">
+    <div class="wrap">
+      <div class="kit-top"><div><h2 class="mega h2 blur-in" id="tools-name"><span class="ln">Five smaller tools,</span><span class="ln"><em style="color:var(--teal)">for everyday work.</em></span></h2></div><div class="kit-lede"><i class="node lead" data-thread data-nobow></i><i class="turn" data-thread data-nobow aria-hidden="true"></i><p class="lede">The desks above are for finance and content teams. These are for a clinic, a business owner, a household or a job search.</p></div></div>
+      <article class="kit-row" id="front-desk">
+        <div class="kit-say"><i class="node lead" data-thread data-nobow></i><p class="meta">06 / Clinics</p><h3 class="mega">Front Desk</h3><p class="plain">Questions from WhatsApp, Instagram, Google and missed calls land in one list, each with a reply drafted from answers the doctor has approved.</p><p class="plain">Anything outside that list goes to a person.</p><div class="kit-foot"><button class="link" type="button" data-shot="clinic" data-alt="Front Desk: a list of patient enquiries beside a drafted reply" data-cursor="Look">See the screen<svg class="i"><use href="#i-out"/></svg></button><span class="state">Prototype, sample patients, not connected yet</span></div></div>
+        <div class="kit-desk"><svg class="art" data-cap="Front desk" data-art="clipboard-text"></svg><div class="card"><h4>Instagram <span>Fri 9:14 pm</span></h4><b>“My daughter is 9 and her number goes up every year.”</b><span class="stamp rv" data-thread data-at="left">Draft ready</span></div><div class="card"><h4>Since Friday, 6 pm</h4><div class="kv"><span>Waiting for a reply</span><span class="rv" data-thread data-at="right">4</span></div><div class="kv"><span>Came in after hours</span><span>3</span></div><div class="kv"><span>Needs the doctor</span><span class="no rv" data-thread data-at="right">1</span></div></div></div>
+      </article>
+      <article class="kit-row" id="founder-desk">
+        <div class="kit-say"><i class="node lead" data-thread data-nobow></i><p class="meta">07 / Business owners</p><h3 class="mega">Founder Desk</h3><p class="plain">It opens on the one decision to make first, and says why that one. Below it sit the leads, the money and everything else waiting on you.</p><p class="plain">It reads your email, calendar, deals and invoices. It never sends anything from them.</p><div class="kit-foot"><button class="link" type="button" data-shot="founder" data-alt="Founder Desk: the first decision of the day, with money and waiting items below" data-cursor="Look">See the screen<svg class="i"><use href="#i-out"/></svg></button><span class="state">Early build, sample business</span></div></div>
+        <div class="kit-desk"><svg class="art" data-cap="The day" data-art="notebook"></svg><div class="card"><h4>Decide first</h4><b>Approve the revised quote for the Mehta villa</b><div class="kv"><span>Depends on it</span><span>₹4,80,000</span></div><div class="kv"><span>Past your 1-day limit</span><span class="no rv" data-thread data-at="right">3 days</span></div></div><div class="card"><h4>This month</h4><div class="kv"><span>Received</span><span class="rv" data-thread data-at="right">₹6,45,000</span></div><div class="kv"><span>Open deals</span><span>₹12,70,000</span></div><div class="kv"><span>Overdue to you</span><span class="no rv" data-thread data-at="right">₹2,25,000</span></div></div></div>
+      </article>
+      <article class="kit-row" id="the-lane">
+        <div class="kit-say"><i class="node lead" data-thread data-nobow></i><p class="meta">08 / Household bills</p><h3 class="mega">The Lane</h3><p class="plain">For whoever pays the bills in more than one home. Each home is a building on your lane, and its unpaid bills wait outside as envelopes.</p><p class="plain">Your entries stay in your own account. We can’t see them.</p><div class="kit-foot"><button class="link" type="button" data-shot="lane" data-alt="The Lane: a house on a sunny street with its unpaid bills listed beside it" data-cursor="Look">See the screen<svg class="i"><use href="#i-out"/></svg></button><span class="state">Working build, sample bills</span></div></div>
+        <div class="kit-desk"><svg class="art" data-cap="Bills" data-art="receipt"></svg><div class="card"><h4>To pay this week</h4><div class="big rv" data-thread data-at="left">₹69,629</div><div class="kv"><span>Across</span><span>3 places</span></div><div class="kv"><span>Late</span><span class="no">1</span></div></div><div class="card"><h4>Parents’ home</h4><div class="kv"><span>Electricity, 4 days late</span><span class="no rv" data-thread data-at="right">₹3,800</span></div><div class="kv"><span>Plumber, today</span><span>₹900</span></div><div class="kv"><span>Physiotherapist, Saturday</span><span>₹1,500</span></div></div></div>
+      </article>
+      <article class="kit-row" id="role-finder">
+        <div class="kit-say"><i class="node lead" data-thread data-nobow></i><p class="meta">09 / Career moves</p><h3 class="mega">Next Role Finder</h3><p class="plain">It reads your CV, interviews you about your results, then scans for new roles and scores each one out of ten.</p><p class="plain">It never applies for a job or contacts anyone. You do that.</p><div class="kit-foot"><span class="state">Working build, sample score</span></div></div>
+        <div class="kit-desk"><svg class="art" data-cap="The scan" data-art="magnifying-glass"></svg><div class="card"><h4>How a role scores <span>sample</span></h4><div class="kv"><span>Level and scope</span><span>3 of 3</span></div><div class="kv"><span>What you can prove</span><span>2 of 3</span></div><div class="kv"><span>Kind of company</span><span>2 of 2</span></div><div class="kv"><span>Location</span><span>2 of 2</span></div></div><div class="card"><h4>What to do</h4><div class="big rv" data-thread data-at="right">9 / 10</div><span class="stamp rv" data-thread data-at="left">Get introduced first</span></div></div>
+      </article>
+      <article class="kit-row" id="ai-audit">
+        <div class="kit-say"><i class="node lead" data-thread data-nobow></i><p class="meta">10 / Start here</p><h3 class="mega">AI Audit</h3><p class="plain">Answer questions about where your week goes. You get a score for how ready you are to use AI, a name for your working pattern and a ranked plan of what to automate first.</p><div class="kit-foot"><a class="link" href="https://www.gavira.co.in/ai-audit" target="_blank" rel="noopener" data-cursor="Open">Take the audit<svg class="i"><use href="#i-out"/></svg></a><button class="link" type="button" data-shot="audit" data-alt="AI Audit: the check-in card that starts the questions" data-note="The first screen of the live audit." data-cursor="Look">See the screen<svg class="i"><use href="#i-out"/></svg></button><span class="state">Live, about 4 minutes</span></div></div>
+        <div class="kit-desk"><svg class="art" data-cap="Readiness" data-art="gauge"></svg><div class="card"><h4>Your working pattern <span>example</span></h4><b>The Leaky Funnel</b><p>Interest arrives. Then it slips, because replies and follow-ups depend on you remembering.</p></div><div class="card"><h4>What you get</h4><div class="kv"><span>Readiness score</span><span class="ok rv" data-thread data-at="right"><svg class="i"><use href="#i-check"/></svg></span></div><div class="kv"><span>Working pattern</span><span class="ok rv" data-thread data-at="right"><svg class="i"><use href="#i-check"/></svg></span></div><div class="kv"><span>Ranked plan</span><span class="ok rv" data-thread data-at="right"><svg class="i"><use href="#i-check"/></svg></span></div></div></div>
+      </article>
+    </div>
+  </section>
   </div>
 
   <section class="who dark" id="who">
@@ -838,11 +900,17 @@
   <video controls playsinline preload="none"></video>
 </dialog>
 
+<dialog class="shot-dialog" id="shot" aria-label="Product screen">
+  <button class="close" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  <img alt="">
+  <p>Sample data. No real person or business appears here.</p>
+</dialog>
+
 <svg id="thread" aria-hidden="true"><defs><linearGradient id="t-ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"></linearGradient></defs><g id="t-pieces" stroke="url(#t-ink)"></g><circle id="t-head" r="4.5"/></svg>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
 <script src="art.js?v=8"></script>
-<script src="site.js?v=8"></script>
+<script src="site.js?v=9"></script>
 </body>
 </html>
