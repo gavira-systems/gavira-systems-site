@@ -331,6 +331,7 @@
   .kit-row:nth-of-type(even) .kit-say { order: 2; }
   /* where the words are on the left, the thread starts in the gap beside the cards, clear of the name */
   @media (min-width: 1000px) {
+    .sheet { display: none; }
     .kit-lede { position: relative; align-self: stretch; display: flex; align-items: flex-end; }
     .kit-lede .node { position: absolute; left: -26px; top: 0; margin: 0; }
     .kit-lede .turn { position: absolute; left: -21px; bottom: 0; width: 1px; height: 1px; }
@@ -472,6 +473,9 @@
   .film-dialog .close { top: -46px; right: 0; }
 
   @media (max-width: 999px) {
+    /* the full menu needs about 960px on one line, so tablets get the menu button too */
+    .top .navlink { display: none; }
+    .menu-btn { display: inline-flex; min-height: 44px; margin: -7px 0; }
     .method .wrap, .about .wrap, .finale, .who .intro { grid-template-columns: 1fr; }
     .beats { margin-top: 34px; }
     .route { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px 0; }
@@ -499,10 +503,14 @@
     .kit-desk .art, .kit-desk .cap { display: none; }
     .kit-desk .card:nth-of-type(2) { margin-top: 0; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .top .talk { white-space: nowrap; }
+    .sheet { left: auto; right: var(--gutter); width: 360px; }
+    .sheet .talk { display: none; }
+  }
   @media (max-width: 700px) {
     .kit-desk { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .ln { width: auto; }
-    .menu-btn { display: inline-flex; }
     .top .talk { display: none; }
     .sheet .talk { display: inline-flex; }
     .beats { justify-self: start; }
@@ -510,7 +518,6 @@
     .beat .art { width: 76px; }
     .beat .label { font-size: 14px; }
     .verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .top .navlink { display: none; }
     .hero-foot { flex-direction: column; align-items: start; }
     .cue { flex-direction: row-reverse; justify-content: flex-end; }
     .cue .node { margin-left: calc(var(--gutter) / -2 - 5.5px); }
