@@ -217,6 +217,10 @@
   .method .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
   .method h2 { font-size: clamp(42px, 5.3vw, 92px); }
   .method .ln:nth-child(2), .method .ln:nth-child(4) { margin-left: .5em; }
+  /* below 1000px the words sit above the drawings, so the thread keeps to the margin until it is past them */
+  .method-say { position: relative; }
+  .method-say .pin { display: none; top: 0; left: calc(var(--gutter) / -2); }
+  .method-say .pin.past { top: auto; bottom: 0; }
   .method .lede { margin-top: clamp(28px, 4vh, 44px); }
   /* the four beats: drawings already on the page; the thread runs through each, and it lights and jolts */
   .beats { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(30px, 6vh, 64px); width: min(100%, 470px); justify-self: center; }
@@ -477,6 +481,7 @@
     .top .navlink { display: none; }
     .menu-btn { display: inline-flex; min-height: 44px; margin: -7px 0; }
     .method .wrap, .about .wrap, .finale, .who .intro { grid-template-columns: 1fr; }
+    .method-say .pin { display: block; }
     .beats { margin-top: 34px; }
     .route { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px 0; }
     .route .node { position: absolute; margin: 4px 0 0 calc(var(--gutter) / -2 - 5.5px); }
@@ -590,9 +595,11 @@
 
   <section class="method" id="method" aria-label="How every system works">
     <div class="wrap">
-      <div>
+      <div class="method-say">
+        <i class="pin" data-thread></i>
         <h2 class="mega h2 blur-in"><span class="ln">From what lands</span><span class="ln">in your inbox</span><span class="ln">to what you</span><span class="ln"><em style="color:var(--teal)">can sign.</em></span></h2>
         <p class="lede">Invoices, statements, forms, emails. Every system we build does the same three things with them, in this order.</p>
+        <i class="pin past" data-thread></i>
       </div>
       <ol class="beats">
         <li class="beat"><svg class="art" data-art="envelope-simple" data-thread></svg><p class="label"><b class="meta">Lands</b>An invoice, a statement, a form, an email.</p></li>
