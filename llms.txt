@@ -8,8 +8,9 @@
 - [GST Desk](https://gavira-systems.github.io/gavira-finance-demos/gst-desk/): purchase register matched with GSTR-2B invoice by invoice, one email per supplier, a signed input tax credit figure.
 - [AP Desk](https://gavira-systems.github.io/gavira-finance-demos/ap-desk/): supplier invoices read and three-way matched with the purchase order and goods receipt; duplicates caught; MSME payment dates tracked.
 - [IPO Room](https://gavira-systems.github.io/gavira-finance-demos/ipo-room/): DRHP data room with owners and dates, uploads checked for document, year and signature, and a weekly related-party scan.
+- [Content Engine](https://systems.gavira.co.in/content-engine/): a sample week of LinkedIn and Instagram posts. Pick a topic, read the draft, ask for a change, approve it. Four checks run on every draft, and one arrives held because its number is not in the company's notes.
 
-Content Engine has a film that follows one real GaVira post from topic to schedule, with a person approving it: https://systems.gavira.co.in/films/content.mp4
+Content Engine also has a film that follows one real GaVira post from topic to schedule, with a person approving it: https://systems.gavira.co.in/films/content.mp4
 
 ## Smaller tools (for everyday work)
 

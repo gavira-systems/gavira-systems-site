@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Content Engine demo | GaVira Systems</title>
+<meta name="description" content="Click through a sample week of posts. Pick a topic, read the draft, ask for a change, and approve it. Nothing is scheduled until a person says yes.">
+<link rel="canonical" href="https://systems.gavira.co.in/content-engine/">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#f3f5f1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Content Engine: a demo you can click">
+<meta property="og:description" content="Pick a topic, read the draft, ask for a change, approve it. Sample company, sample posts.">
+<meta property="og:url" content="https://systems.gavira.co.in/content-engine/">
+<meta property="og:image" content="https://systems.gavira.co.in/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600&display=swap">
+<style>
+/* Same desk as the finance demos: teal for the tool, gold only where a person decides.
+   The sample company's own brand (navy and coral) lives inside the post, never in the desk. */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --surface-2: #eef2ee; --line: #d9e1db; --line-2: #c6d0c9;
+  --ink: #111a19; --ink-2: #45524f; --ink-3: #5c6965;
+  --teal: #006d77; --teal-ink: #005c65; --teal-soft: #e0eeee; --sage: #899670;
+  --gold: #ffd166; --gold-ink: #2b2100; --gold-line: #e9b53a;
+  --good: #2e7744; --good-soft: #e2f0e5; --bad: #a93224; --bad-soft: #f7e0dc;
+  --co-navy: #1d2b4f; --co-pale: #e6ebf6; --co-coral: #ff8467;
+  --shadow: 0 1px 2px rgb(17 26 25 / .06), 0 4px 16px rgb(17 26 25 / .05);
+  --f-display: 'Playfair Display', Georgia, serif;
+  --f-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r: 10px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+button, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--teal-ink); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+ul, ol { padding: 0; list-style: none; }
+.small { font-size: 14px; }
+.muted { color: var(--ink-3); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; z-index: 40; }
+.skip:focus { left: 16px; }
+
+.demo { margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 8px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); text-align: center; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 0 16px; }
+header.top h1 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
+header.top p { color: var(--ink-2); font-size: 14.5px; }
+.home { color: var(--teal-ink); font-weight: 700; font-size: 14.5px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.home:hover { text-decoration: underline; }
+
+/* The week: three slots, and the way you move around */
+.week { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.slot { border: 0; border-left: 1px solid var(--line); background: transparent; text-align: left; padding: 14px 18px; cursor: pointer; display: grid; gap: 4px; align-content: start; box-shadow: inset 0 -3px 0 transparent; min-width: 0; }
+.slot:first-child { border-left: 0; }
+.slot:focus-visible { outline-offset: -3px; }
+.slot[aria-current="true"] { background: var(--teal-soft); box-shadow: inset 0 -3px 0 var(--teal); }
+.slot .when { font-weight: 900; font-size: 17px; }
+.slot .where { color: var(--ink-2); font-size: 14px; }
+.slot .topic { color: var(--ink-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.state i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-3); flex: none; }
+.state.you i { background: var(--gold); border-color: var(--gold-line); }
+.state.held { color: var(--bad); } .state.held i { background: var(--bad); border-color: var(--bad); }
+.state.ok { color: var(--good); } .state.ok i { background: var(--good); border-color: var(--good); }
+
+main { padding-top: 28px; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+main:focus, h2:focus { outline: none; }
+.head { display: grid; gap: 6px; max-width: 68ch; }
+.head h2 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.2; }
+.head p { color: var(--ink-2); }
+
+.btn { border: 1px solid var(--line-2); background: var(--surface); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold-line); }
+.btn:disabled { background: var(--surface-2); color: var(--ink-3); border-color: var(--line-2); cursor: not-allowed; }
+.btn.plain { border-color: transparent; background: transparent; color: var(--teal-ink); padding-inline: 6px; }
+@media (hover: hover) { .btn:not(:disabled):hover { filter: brightness(.96); } .slot:hover:not([aria-current="true"]), .pick:hover { background: var(--surface-2); } }
+.btn:not(:disabled):active { transform: translateY(1px); }
+
+/* Topic picks */
+.picks { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.picks li { border-top: 1px solid var(--line); }
+.picks li:first-child { border-top: 0; }
+.pick { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; padding: 18px 20px; display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; }
+.pick:focus-visible { outline-offset: -3px; }
+.pick .plan { width: 100px; height: 75px; border-radius: 8px; overflow: hidden; display: block; }
+.pick b { font-size: 18px; line-height: 1.3; display: block; }
+.pick .from { color: var(--ink-2); font-size: 15px; display: block; margin-top: 3px; }
+.pick .why { color: var(--teal-ink); font-size: 14px; font-weight: 700; display: block; margin-top: 5px; }
+.pick .go { color: var(--teal-ink); font-weight: 700; font-size: 15px; white-space: nowrap; }
+
+/* Writing */
+.writing { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; display: grid; gap: 14px; max-width: 560px; }
+.writing li { display: flex; gap: 12px; align-items: center; color: var(--ink-3); }
+.writing li i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; }
+.writing li.on { color: var(--ink); } .writing li.on i { background: var(--teal); border-color: var(--teal); }
+
+/* The draft */
+.work { display: grid; grid-template-columns: minmax(0, 600px) minmax(320px, 1fr); gap: 24px; align-items: start; }
+.post { scroll-margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; width: 100%; }
+.post .by { display: flex; gap: 12px; align-items: center; padding: 16px 18px 12px; }
+.post .av { width: 44px; height: 44px; border-radius: 50%; background: var(--co-navy); flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; }
+.post .by b { display: block; line-height: 1.25; } .post .by div span { color: var(--ink-3); font-size: 13.5px; }
+.post .words { padding: 0 18px 16px; display: grid; gap: 12px; overflow-wrap: anywhere; }
+.post .words p.hook { font-weight: 700; }
+.post .words mark { background: var(--bad-soft); color: var(--bad); border-radius: 3px; padding: 1px 3px; }
+.post .words textarea { width: 100%; min-height: 330px; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 14px; line-height: 1.55; resize: vertical; background: var(--surface); font-size: 16px; }
+.card { display: block; width: 100%; height: auto; }
+.post.ig { display: flex; flex-direction: column; }
+.post.ig .card { order: 1; } .post.ig .words { order: 2; padding-top: 16px; }
+.postbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 6px 12px 6px 18px; border-top: 1px solid var(--line); order: 3; }
+
+.side { display: grid; gap: 16px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: grid; gap: 12px; }
+.box h3 { font-size: 17px; font-weight: 900; }
+.checks { display: grid; gap: 10px; }
+.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.checks svg { width: 22px; height: 22px; display: block; }
+.checks b { display: block; line-height: 1.35; } .checks span { color: var(--ink-2); font-size: 14.5px; }
+.checks .no b, .checks .no span { color: var(--bad); }
+.source { border-top: 1px solid var(--line); padding-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+.source b { color: var(--ink); }
+.fix { display: flex; flex-wrap: wrap; gap: 8px; }
+.asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ask { border: 1px solid var(--line-2); background: var(--surface); border-radius: 8px; min-height: 44px; padding: 8px 12px; cursor: pointer; font-size: 15px; text-align: left; line-height: 1.25; }
+.ask[aria-pressed="true"] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-ink); font-weight: 700; }
+.note label { font-weight: 700; font-size: 15px; display: block; margin-bottom: 6px; }
+.note textarea { width: 100%; border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; min-height: 68px; resize: vertical; background: var(--surface); font-size: 16px; }
+.said { border-left: 3px solid var(--teal); padding-left: 12px; font-size: 14.5px; color: var(--ink-2); }
+.decide { border-color: var(--gold-line); }
+.decide .btn { width: 100%; }
+.done { background: var(--good-soft); border: 1px solid #b9dbc2; border-radius: var(--r); padding: 18px 20px; display: grid; gap: 12px; }
+.done h3 { font-size: 18px; font-weight: 900; color: var(--good); }
+.finish { background: var(--ink); color: var(--bg); border-radius: var(--r); padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+.finish h2 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.2; }
+.finish p { color: #c9d3cf; margin-top: 6px; max-width: 56ch; }
+.finish .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.finish .btn.plain { color: var(--bg); } .finish :focus-visible { outline-color: var(--gold); }
+
+.log { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 6px; }
+.log summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+.log summary::-webkit-details-marker { display: none; }
+.log summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); margin-right: 2px; }
+.log[open] summary::before { transform: rotate(45deg); }
+.log ol { display: grid; }
+.log li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; }
+.log li b.p { color: #7a5600; } .log li b { color: var(--teal-ink); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 10px; font-size: 15px; box-shadow: var(--shadow); z-index: 30; width: max-content; max-width: min(520px, calc(100vw - 32px)); }
+
+@media (max-width: 900px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  header.top h1, .head h2, .finish h2 { font-size: 25px; }
+  .slot { padding: 11px 10px; } .slot .topic { display: none; } .slot .where, .state { font-size: 13px; } .state { gap: 5px; line-height: 1.25; align-items: baseline; }
+  .slot .time { display: block; }
+  .pick { grid-template-columns: 72px minmax(0, 1fr); padding: 16px; gap: 4px 14px; align-items: start; }
+  .pick .plan { width: 72px; height: 54px; } .pick .go { grid-column: 2; padding-top: 4px; }
+  .box, .done { padding: 16px; } .finish { padding: 22px 20px; }
+  .log li { grid-template-columns: 74px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .slot, .pick, .ask { transition: background-color .15s, border-color .15s, filter .15s; }
+  .in > * { animation: rise .24s cubic-bezier(.2,.7,.2,1) both; } .in > *:nth-child(2) { animation-delay: .05s; } .in > *:nth-child(3) { animation-delay: .1s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .writing li i { transition: background-color .15s; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the posts</a>
+<p class="demo">Demo. Alder &amp; Neem is a made-up company and these are sample posts. Nothing here is really published.</p>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Content Engine</h1><p>Alder &amp; Neem, office interiors in Pune. You are Meera Joshi, the founder.</p></div>
+    <a class="home" href="https://systems.gavira.co.in/#content-engine">Back to GaVira Systems</a>
+  </header>
+  <nav class="week" id="week" aria-label="This week's posts"></nav>
+  <main id="main" tabindex="-1"></main>
+  <details class="log" id="log"><summary>Everything that happened, and who did it</summary><ol id="logList"></ol></details>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ENGINE: the sample week and the checks. Pure functions, no page access. */
+(function (root) {
+  // k: 1 = the point itself, 2 = supports it, 3 = only in the long version. sell: talks about the company.
+  const TOPICS = {
+    room: {
+      title: 'The big meeting room nobody books', plan: 'room', card: ['The big room', 'is a storeroom now'],
+      note: 'Site visits, last quarter. 5 offices. In 3 of them the largest room was storing chairs. People took client calls on the stairs.',
+      why: 'From your site visits',
+      hooks: ['Your biggest meeting room is probably a storeroom by now.', 'Walk into your boardroom on a Tuesday morning. Who’s in it?', 'Before you plan a new office, count who uses the big room.'],
+      body: [
+        { k: 1, t: 'We walked through 5 offices last quarter. In 3 of them, the largest room was full of spare chairs.' },
+        { k: 2, t: 'Outside, people were taking client calls on the stairs.' },
+        { k: 1, t: 'Most calls need a small room with a door that shuts. The boardroom gets planned first because it looks good on the drawing.' },
+        { k: 3, t: 'So look at your calendar before you look at a floor plan. Write down how many people were in each meeting last week. That list tells you which rooms to build.' },
+        { k: 2, sell: true, t: 'We draw the small rooms first, then see what’s left for the big one.' },
+      ],
+      ask: 'How many people were in your biggest room yesterday?',
+    },
+    quote: {
+      title: 'What an office quote leaves out', plan: 'quote', card: ['Read what', 'the quote leaves out'],
+      note: 'Objections heard on sales calls. “Your quote is higher.” The lower quotes left out night work, lift charges and extra wiring. Page 1 of ours lists what isn’t included.',
+      why: 'Answers an objection from your sales calls',
+      hooks: ['The cheapest office quote is often the one with the most missing.', 'Same office, very different quotes. Look at what’s not on the page.', 'Ask your contractor what the quote doesn’t cover.'],
+      body: [
+        { k: 1, t: 'Night work. Lift charges. Extra wiring for the server corner. They turn up as “additional items” once your old lease is ending and you can’t walk away.' },
+        { k: 2, t: 'Often the person quoting never visited the site.' },
+        { k: 1, t: 'Put the quotes side by side and mark every line that’s in one and missing from the other. Ask about those lines before you ask for a discount.' },
+        { k: 3, t: 'If the answer is “we’ll see on site”, get that in writing too. You will be paying for it.' },
+        { k: 2, sell: true, t: 'Page 1 of our quotes lists what isn’t included.' },
+      ],
+      ask: '',
+    },
+    move: {
+      title: 'Moving office over a weekend', plan: 'move', card: ['Friday out', 'Monday in'],
+      note: 'Notes from the last move. Packed Friday evening, working by Monday morning. Internet was tested at the new place 2 weeks before.',
+      why: 'You haven’t posted about this yet',
+      hooks: ['An office move goes wrong weeks before the truck arrives.', 'Packed on Friday evening. Working on Monday morning.', 'The first thing to move into a new office is the internet.'],
+      body: [
+        { k: 1, t: 'On our last move, the desks were the easy part. What saved the Monday was testing the internet at the new place 2 weeks early.' },
+        { k: 2, t: 'New connections get delayed. If you find that out on Sunday night, your whole team finds out on Monday.' },
+        { k: 1, t: 'Do it in this order: internet, power points, desks, people. Paint can wait.' },
+        { k: 3, t: 'And give one person the list. Otherwise everyone assumes someone else packed the router.' },
+        { k: 2, sell: true, t: 'We hand over a checklist with a name next to every line.' },
+      ],
+      ask: '',
+    },
+    noise: {
+      title: 'Why open offices get loud', plan: 'noise', card: ['Carpet won’t', 'fix a loud office'],
+      note: 'After-move check-ins. 4 clients asked for phone booths within a few months of moving in.',
+      why: 'From your check-ins with clients',
+      hooks: ['Nobody complains about noise on the site visit. The office is empty.', 'If your team wears headphones all day, your office is probably too loud.', 'Your new office will be louder than the one you were shown.'],
+      body: [
+        { k: 1, t: '4 of our clients asked for phone booths within a few months of moving in. The offices looked great. You could hear every sales call in them.' },
+        { k: 2, t: 'Carpet helps a little. Moving the people who talk all day away from the people who don’t helps a lot more.' },
+        { k: 1, t: 'Before you choose finishes, mark the loud teams and the quiet teams on the plan. Put the pantry and the printer between them.' },
+        { k: 3, t: 'It costs nothing on a drawing. After the desks are wired, you have to redo the wiring.' },
+        { k: 2, sell: true, t: 'We ask who’s on calls all day before we draw a single desk.' },
+      ],
+      ask: 'Who’s the loudest team in your office?',
+    },
+    light: {
+      title: 'Lights that dim by the window', plan: 'light', card: ['Lights that dim', 'by the window'],
+      note: 'Project note. Fitted sensors that dim the lights near the windows. The client hasn’t shared a power bill yet.',
+      why: 'A project you just finished',
+      hooks: ['The lights by your window are on at noon. Why?', 'Look up at midday. Do the lights by the window need to be on?', 'The easiest switch in an office is the one nobody has to press.'],
+      body: [
+        { k: 1, t: 'We just finished an office where the lights near the windows dim on their own when the sun is out.' },
+        { k: 1, t: 'It cuts the power bill by 30%.' },
+        { k: 1, t: 'Nobody has to remember a switch.' },
+        { k: 2, sell: true, t: 'If you’re rewiring anyway, ask us to price it alongside.' },
+      ],
+      ask: 'Are your window lights on right now?',
+    },
+  };
+  const SLOTS = {
+    mon: { day: 'Monday', short: 'Mon', time: '9:00 am', channel: 'LinkedIn', max: 130 },
+    wed: { day: 'Wednesday', short: 'Wed', time: '7:30 pm', channel: 'Instagram', max: 110 },
+    fri: { day: 'Friday', short: 'Fri', time: '9:00 am', channel: 'LinkedIn', max: 130 },
+  };
+  const BANNED = ['world-class', 'world class', 'seamless', 'seamlessly', 'transform', 'transforms', 'transformative', 'elevate', 'unlock', 'cutting-edge', 'cutting edge', 'game-changer', 'game changer', 'best-in-class', 'state-of-the-art', 'revolutionary', 'synergy'];
+  const PRIVATE = ['Pinwheel Foods', 'Kitetail Labs'];
+  const WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000 };
+  const NUM = new RegExp('₹?\\d+(?:[.,:]\\d+)*(?:\\s?(?:%|per\\s?cent|percent))?|\\b(?:' + Object.keys(WORDS).join('|') + ')\\b(?:\\s(?:per\\s?cent|percent))?', 'gi');
+  const norm = (n) => {
+    const s = n.toLowerCase().replace(/per\s?cent/, '%').replace(/[₹,\s]/g, '');
+    const w = s.replace('%', '');
+    return (WORDS[w] != null ? WORDS[w] : w) + (s.includes('%') ? '%' : '');
+  };
+  const numbers = (text) => text.match(NUM) || [];
+  const badNumbers = (text, note) => { const ok = new Set(numbers(note).map(norm)); return numbers(text).filter((n) => !ok.has(norm(n))); };
+  const sentences = (p) => p.match(/(?:[^.!?]|[.!?](?=\d))+[.!?]*["”’]?\s*/g) || [p];
+  const wordCount = (t) => (t.trim().match(/\S+/g) || []).length;
+  const listed = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const has = (text, w) => new RegExp('(^|[^a-z])' + w.replace(/[-]/g, '\\-') + '(?![a-z])', 'i').test(text);
+
+  function draft(topicId, slotId, asks) {
+    const t = TOPICS[topicId], ig = SLOTS[slotId].channel === 'Instagram';
+    const level = (ig ? 2 : 3) - (asks.short ? 1 : 0);
+    const body = t.body.filter((p) => p.k <= level && !(asks.plain && p.sell)).map((p) => p.t);
+    return [t.hooks[(asks.open || 0) % t.hooks.length], ...body, ...(asks.noq || !t.ask ? [] : [t.ask])].join('\n\n');
+  }
+  // Takes out every sentence whose number is not in the notes.
+  function dropUnsourced(text, note) {
+    return text.split(/\n{2,}/).map((p) => sentences(p).filter((s) => !badNumbers(s, note).length).join('').trim()).filter(Boolean).join('\n\n');
+  }
+  function check(text, topicId, slotId) {
+    const s = SLOTS[slotId], note = TOPICS[topicId].note;
+    const words = BANNED.filter((w) => has(text, w)); const shout = text.includes('!');
+    const nums = badNumbers(text, note), names = PRIVATE.filter((n) => text.toLowerCase().includes(n.toLowerCase()));
+    const n = wordCount(text);
+    const long = text.split(/\n+/).flatMap(sentences).find((x) => wordCount(x) > 28);
+    const list = [
+      { id: 'voice', name: 'No banned words', ok: !words.length && !shout, say: words.length ? 'Uses “' + words[0] + '”. It’s on your banned list.' : shout ? 'Has an exclamation mark. You don’t use them.' : 'None from your list' },
+      { id: 'facts', name: 'Numbers match your notes', ok: !nums.length, say: nums.length ? '“' + nums[0] + '” isn’t in your notes. Take it out or it can’t go.' : numbers(text).length ? 'Every number was found there' : 'No numbers to check' },
+      { id: 'names', name: 'No client named', ok: !names.length, say: names.length ? listed(names) + ' hasn’t agreed to be named.' : 'Nobody on your private list is mentioned' },
+      { id: 'length', name: 'Right length', ok: n > 0 && n <= s.max && !long, say: !n ? 'There’s nothing here yet.' : n > s.max ? n + ' words. ' + s.channel + ' posts stop at ' + s.max + '.' : long ? 'One sentence runs past 28 words. Break it up.' : n + ' words, limit ' + s.max },
+    ];
+    return { list, ok: list.every((c) => c.ok), nums, words, names };
+  }
+  const api = { TOPICS, SLOTS, BANNED, PRIVATE, draft, check, dropUnsourced, badNumbers, wordCount };
+  root.Engine = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+/* END ENGINE */
+</script>
+<script>
+(function () {
+  const E = window.Engine, T = E.TOPICS, SL = E.SLOTS, IDS = Object.keys(SL);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ASKS = [['open', 'Different opening'], ['short', 'Make it shorter'], ['plain', 'Less about us'], ['noq', 'Drop the question']];
+  const fresh = () => ({ stage: 'pick', topic: null, asks: {}, text: '', editing: false, edited: false, said: '' });
+  let S, timer, toastTimer;
+
+  function reset() {
+    S = { at: 'mon', mon: fresh(), wed: Object.assign(fresh(), { stage: 'draft', topic: 'light' }), fri: fresh(), log: [] };
+    S.wed.text = E.draft('light', 'wed', {});
+    log('Engine', 'Read your notes and found 5 topics');
+    log('Engine', 'Drafted Wednesday’s Instagram post');
+    log('Engine', 'Stopped it: “30%” isn’t in your notes');
+  }
+  const cur = () => S[S.at];
+  const log = (who, what) => S.log.unshift({ who, what });
+  const checkOf = (id) => E.check(S[id].text, S[id].topic, id);
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3600); }
+
+  /* The company's floor-plan drawings. One plan, one highlighted idea each. */
+  function plan(kind) {
+    const n = 'var(--co-navy)', c = 'var(--co-coral)', p = '#fff';
+    const wall = `<path d="M20 20H300V220H20Z" fill="${p}" stroke="${n}" stroke-width="6"/>`;
+    const desk = (x, y, f) => `<rect x="${x}" y="${y}" width="34" height="18" rx="2" fill="${f || 'none'}" stroke="${n}" stroke-width="3"/><circle cx="${x + 17}" cy="${y + 28}" r="6" fill="${n}"/>`;
+    const art = {
+      room: `<path d="M180 20V130H300" fill="none" stroke="${n}" stroke-width="6"/><rect x="183" y="23" width="114" height="104" fill="${c}"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${196 + (i % 4) * 24}" y="${40 + (i > 3 ? 42 : 0)}" width="15" height="15" rx="3" fill="${p}" stroke="${n}" stroke-width="3" transform="rotate(${[8, -14, 22, -6, -18, 12, 5, -24][i]} ${203 + (i % 4) * 24} ${48 + (i > 3 ? 42 : 0)})"/>`).join('') + desk(44, 50) + desk(104, 50) + desk(44, 120) + desk(104, 120) + `<path d="M200 220V166H300" fill="none" stroke="${n}" stroke-width="6"/><path d="M216 220V170M232 220V170M248 220V170M264 220V170M280 220V170" stroke="${n}" stroke-width="3"/>`,
+      quote: `<path d="M160 20V220M160 120H300" stroke="${n}" stroke-width="6"/>` + desk(50, 60) + desk(100, 60) + desk(50, 140) + desk(100, 140) + `<rect x="178" y="38" width="104" height="64" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="9 8"/><rect x="178" y="138" width="104" height="64" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="9 8"/><path d="M216 70h28M230 56v28M216 170h28M230 156v28" stroke="${c}" stroke-width="5"/>`,
+      move: `<path d="M160 20V88M160 152V220" stroke="${n}" stroke-width="6"/>` + [[40, 44], [84, 44], [40, 92], [84, 92], [40, 140]].map(([x, y]) => `<rect x="${x}" y="${y}" width="32" height="32" fill="none" stroke="${n}" stroke-width="3" stroke-dasharray="5 5"/>`).join('') + [[196, 44], [244, 44], [196, 172], [244, 172]].map(([x, y]) => `<rect x="${x}" y="${y}" width="32" height="32" fill="${c}" stroke="${n}" stroke-width="3"/>`).join('') + `<path d="M118 120H262M242 102L264 120L242 138" fill="none" stroke="${n}" stroke-width="7"/>`,
+      noise: desk(44, 50) + desk(44, 120) + desk(230, 50) + desk(230, 120) + `<circle cx="140" cy="120" r="11" fill="${c}"/>` + [28, 48, 68].map((r) => `<circle cx="140" cy="120" r="${r}" fill="none" stroke="${c}" stroke-width="6"/>`).join('') + `<path d="M214 20V84M214 156V220" stroke="${n}" stroke-width="6"/>`,
+      light: `<path d="M20 20H300" stroke="${c}" stroke-width="12"/>` + [0, 1, 2, 3].map((i) => `<path d="M${40 + i * 66} 28L${28 + i * 66} 96H${86 + i * 66}L${74 + i * 66} 28Z" fill="${c}" opacity=".38"/>`).join('') + [0, 1, 2, 3].map((i) => desk(40 + i * 66, 62) + `<circle cx="${57 + i * 66}" cy="160" r="15" fill="${i === 1 ? c : n}"/>`).join(''),
+    }[kind];
+    return wall + art;
+  }
+  const thumb = (id) => `<svg class="plan" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="240" fill="#e6ebf6"/>${plan(T[id].plan)}</svg>`;
+  const card = (id) => `<svg class="card" viewBox="0 0 540 540" width="540" height="540" role="img" aria-label="Post picture: ${esc(T[id].card.join(' '))}, above a floor plan"><rect width="540" height="540" fill="#1d2b4f"/><text x="40" y="78" fill="#fff" font-family="Lato, sans-serif" font-weight="900" font-size="46" letter-spacing="-1"><tspan x="40">${esc(T[id].card[0])}</tspan><tspan x="40" dy="52" fill="#ff8467">${esc(T[id].card[1])}</tspan></text><rect x="40" y="166" width="460" height="318" rx="6" fill="#e6ebf6"/><g transform="translate(74 178) scale(1.225)">${plan(T[id].plan)}</g><text x="40" y="518" fill="#fff" font-family="Lato, sans-serif" font-weight="700" font-size="19">Alder &amp; Neem</text></svg>`;
+  const mark = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H21V21H3Z M12 3V13 M12 13H21" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="13.6" y="4.6" width="6" height="7" fill="#ff8467"/></svg>';
+  const tick = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#e2f0e5"/><path d="M6.2 11.4l3.2 3.2 6.4-7" fill="none" stroke="#2e7744" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cross = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#a93224"/><path d="M11 5.8v6.4M11 15.6v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+  function stateOf(id) {
+    const p = S[id];
+    if (p.stage === 'pick') return ['', 'Pick a topic'];
+    if (p.stage === 'writing') return ['', 'Writing…'];
+    if (p.stage === 'approved') return ['ok', 'Approved'];
+    return checkOf(id).ok ? ['you', 'Waiting for you'] : ['held', 'Needs a fix'];
+  }
+  function renderWeek() {
+    $('week').innerHTML = IDS.map((id) => { const [c, label] = stateOf(id), p = S[id]; return `<button class="slot" type="button" data-act="slot" data-id="${id}" data-key="slot-${id}" aria-current="${S.at === id}"><span class="when">${SL[id].day}</span><span class="where">${SL[id].channel}<span class="time"> ${SL[id].time}</span></span><span class="state ${c}"><i></i>${label}</span><span class="topic">${p.topic ? esc(T[p.topic].title) : 'Nothing chosen yet'}</span></button>`; }).join('');
+  }
+  function renderLog() { $('logList').innerHTML = S.log.map((l) => `<li><b class="${l.who === 'You' ? 'p' : ''}">${l.who}</b><span>${esc(l.what)}</span></li>`).join(''); }
+
+  const used = () => IDS.map((id) => S[id].topic).filter(Boolean);
+  function pickView() {
+    const left = Object.keys(T).filter((id) => !used().includes(id));
+    return `<div class="head"><h2 tabindex="-1">What should ${SL[S.at].day}’s post be about?</h2><p>You add a line after each site visit or call. The engine found these topics in your notes.</p></div>
+      <ul class="picks">${left.map((id) => `<li><button class="pick" type="button" data-act="pick" data-id="${id}" data-key="pick-${id}">${thumb(id)}<span><b>${esc(T[id].title)}</b><span class="from">${esc(T[id].note)}</span><span class="why">${esc(T[id].why)}</span></span><span class="go">Write this one</span></button></li>`).join('')}</ul>`;
+  }
+  const STEPS = ['Reading your notes', 'Trying 3 openings', 'Writing the draft', 'Running the 4 checks'];
+  const writingView = () => `<div class="head"><h2 tabindex="-1">Writing “${esc(T[cur().topic].title)}”</h2></div><ul class="writing" id="steps">${STEPS.map((s) => `<li><i></i>${s}</li>`).join('')}</ul>`;
+
+  function marked(text, bad) {
+    let h = esc(text);
+    [...new Set(bad)].forEach((b) => { h = h.split(esc(b)).join('<mark>' + esc(b) + '</mark>'); });
+    return h;
+  }
+  function wordsHTML(p, id) {
+    if (p.editing) return `<label class="small muted" for="edit">Change any word. The checks run as you type.</label><textarea id="edit" data-key="edit" spellcheck="true">${esc(p.text)}</textarea>`;
+    const r = E.check(p.text, p.topic, id), bad = [...r.nums, ...r.words, ...r.names];
+    return p.text.split(/\n{2,}/).filter(Boolean).map((t, i) => `<p class="${i ? '' : 'hook'}">${marked(t, bad)}</p>`).join('');
+  }
+  function sideHTML(p, id) {
+    const r = E.check(p.text, p.topic, id);
+    if (p.stage === 'approved') {
+      const next = IDS.find((x) => S[x].stage !== 'approved');
+      return `<div class="done"><h3>You approved this</h3><p>It goes out on ${SL[id].channel} on ${SL[id].day} at ${SL[id].time}. Until then you can still take it back.</p><div class="fix">${next ? `<button class="btn teal" type="button" data-act="slot" data-id="${next}" data-key="next">Go to ${SL[next].day}</button>` : ''}<button class="btn" type="button" data-act="undo" data-key="undo">Take it back</button></div></div>`;
+    }
+    const facts = r.list[1];
+    return `<div class="box"><h3>${r.ok ? 'Passed all 4 checks' : 'Stopped by the checks'}</h3><ul class="checks">${r.list.map((c) => `<li class="${c.ok ? '' : 'no'}">${c.ok ? tick : cross}<div><b>${c.name}</b><span>${esc(c.say)}</span></div></li>`).join('')}</ul>
+        ${facts.ok ? '' : `<div class="fix"><button class="btn teal" type="button" data-act="fix" data-key="fix">Take that line out</button></div>`}
+        <p class="source"><b>Your note:</b> ${esc(T[p.topic].note)}</p></div>
+      <div class="box decide"><button class="btn gold" type="button" data-act="approve" data-key="approve" ${r.ok ? '' : 'disabled'}>${r.ok ? `Approve for ${SL[id].day}` : 'Fix the red check first'}</button><p class="small muted">Nothing is scheduled until you approve it.</p></div>
+      <div class="box"><h3>Ask for a change</h3>${p.edited ? `<p class="small">You’ve changed the words yourself, so the engine leaves them alone.</p><div class="fix"><button class="btn" type="button" data-act="unedit" data-key="unedit">Go back to its draft</button></div>` : `<div class="asks" role="group" aria-label="Changes">${ASKS.filter(([k]) => k !== 'noq' || T[p.topic].ask).map(([k, l]) => `<button class="ask" type="button" data-act="ask" data-id="${k}" data-key="ask-${k}" aria-pressed="${!!p.asks[k]}">${l}</button>`).join('')}</div>`}
+        <form class="note" data-act="say"><label for="say">Or write a note (this demo won’t rewrite from it)</label><textarea id="say" name="say" data-key="say" placeholder="Say this more simply…"></textarea><div class="fix" style="margin-top:8px"><button class="btn" type="submit" data-key="send">Send the note</button></div></form>
+        ${p.said ? `<p class="said">“${esc(p.said)}”<br>A live system would rewrite the post from this. Here it’s only saved in the log below.</p>` : ''}</div>`;
+  }
+  function draftView() {
+    const p = cur(), id = S.at, ig = SL[id].channel === 'Instagram', r = checkOf(id);
+    const title = p.stage === 'approved' ? `${SL[id].day}’s post is ready` : r.ok ? `Read ${SL[id].day}’s draft` : `${SL[id].day}’s draft needs a fix`;
+    const sub = p.stage === 'approved' ? '' : r.ok ? 'Change anything you like, then approve it.' : esc(r.list.find((c) => !c.ok).say);
+    return `<div class="head"><h2 tabindex="-1" id="dtitle">${title}</h2><p id="dsub">${sub}</p></div>
+      <div class="work"><article class="post ${ig ? 'ig' : ''}" aria-label="${SL[id].channel} post preview"><div class="by"><span class="av">${ig ? mark : 'MJ'}</span><div><b>${ig ? 'Alder &amp; Neem' : 'Meera Joshi, Alder &amp; Neem'}</b><span>${ig ? 'Instagram' : 'LinkedIn'} preview</span></div></div><div class="words" id="words">${wordsHTML(p, id)}</div>${card(p.topic)}${p.stage === 'approved' ? '' : `<div class="postbar"><button class="btn plain" type="button" data-act="edit" data-key="edit-btn">${p.editing ? 'Done editing' : 'Edit the words'}</button><button class="btn plain" type="button" data-act="swap" data-key="swap">Pick another topic</button></div>`}</article>
+      <div class="side" id="side">${sideHTML(p, id)}</div></div>`;
+  }
+  const finishView = () => `<section class="finish"><div><h2 tabindex="-1">Your week is ready</h2><p>3 posts, each one read and approved by you. The engine did the writing and stopped the number it couldn’t back up.</p></div><div class="acts"><a class="btn gold" href="https://systems.gavira.co.in/#contact">Talk to us about yours</a><button class="btn plain" type="button" data-act="restart" data-key="restart">Start again</button></div></section>`;
+
+  function render(opt) {
+    opt = opt || {};
+    const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+    renderWeek(); renderLog();
+    const p = cur(), all = IDS.every((id) => S[id].stage === 'approved');
+    const main = $('main');
+    main.innerHTML = (all ? finishView() : '') + (p.stage === 'pick' ? pickView() : p.stage === 'writing' ? writingView() : draftView());
+    main.classList.toggle('in', !!opt.move);
+    if (opt.move) {
+      const h = main.querySelector('h2'); h.focus({ preventScroll: true });
+      if (main.getBoundingClientRect().top < 0) $('week').scrollIntoView({ block: 'start' });
+    } else {
+      const el = key && document.querySelector(`[data-key="${key}"]:not(:disabled)`);
+      if (el) el.focus({ preventScroll: true }); else if (key) main.querySelector('h2').focus({ preventScroll: true });
+    }
+  }
+  // While typing, refresh only what the words affect. The text box stays put.
+  function renderChecks() {
+    const say = $('say') ? $('say').value : '';
+    renderWeek(); $('side').innerHTML = sideHTML(cur(), S.at); if ($('say')) $('say').value = say;
+    const now = checkOf(S.at), ok = now.ok; $('dtitle').textContent = ok ? `Read ${SL[S.at].day}’s draft` : `${SL[S.at].day}’s draft needs a fix`;
+    $('dsub').textContent = ok ? 'Change anything you like, then approve it.' : now.list.find((c) => !c.ok).say;
+  }
+  function showPost() { if (matchMedia('(max-width: 900px)').matches) document.querySelector('.post').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  function go(id) { S.at = id; history.replaceState(null, '', '#' + id); render({ move: true }); }
+
+  function write(id, topic) {
+    const p = Object.assign(fresh(), { stage: 'writing', topic }); S[id] = p;
+    log('You', `Chose “${T[topic].title}” for ${SL[id].day}`); render({ move: true });
+    let i = 0; clearInterval(timer);
+    timer = setInterval(() => {
+      const li = $('steps') && $('steps').children[i]; if (li) li.classList.add('on');
+      if (++i <= STEPS.length) return;
+      clearInterval(timer); if (S[id] !== p) return;
+      p.stage = 'draft'; p.text = E.draft(topic, id, p.asks);
+      log('Engine', `Wrote ${SL[id].day}’s ${SL[id].channel} draft and ran the 4 checks`);
+      if (S.at === id) render({ move: true }); else renderWeek();
+    }, 340);
+  }
+
+  const act = {
+    slot: (id) => go(id),
+    pick: (id) => { finishWriting(); write(S.at, id); },
+    ask: (k) => {
+      const p = cur(), on = k === 'open' ? null : !p.asks[k];
+      if (k === 'open') p.asks.open = ((p.asks.open || 0) + 1) % 3; else p.asks[k] = on;
+      const fixed = p.fixed, was = p.text; p.text = E.draft(p.topic, S.at, p.asks); if (fixed) p.text = E.dropUnsourced(p.text, T[p.topic].note);
+      const label = ASKS.find((a) => a[0] === k)[1];
+      log('You', on === false ? `Undid “${label}”` : `Asked for: ${label.toLowerCase()}`); log('Engine', 'Rewrote it and ran the 4 checks');
+      render(); showPost(); toast(k === 'open' ? `Opening ${p.asks.open + 1} of 3` : p.text === was ? 'No change. That part was already out.' : on ? 'Done. Read it again.' : 'Put back.');
+    },
+    fix: () => {
+      const p = cur(), bad = checkOf(S.at).nums[0]; p.text = E.dropUnsourced(p.text, T[p.topic].note); p.fixed = true;
+      log('You', `Took out the line with “${bad}”`); render(); showPost(); toast('Line removed.');
+    },
+    edit: () => {
+      const p = cur(); p.editing = !p.editing;
+      if (!p.editing) p.text = p.text.trim();
+      render(); if (p.editing) $('edit').focus(); 
+      if (!p.editing && p.edited) log('You', `Edited ${SL[S.at].day}’s post by hand`), renderLog();
+    },
+    unedit: () => { const p = cur(); p.edited = p.editing = false; p.text = E.draft(p.topic, S.at, p.asks); if (p.fixed) p.text = E.dropUnsourced(p.text, T[p.topic].note); log('You', 'Went back to the engine’s draft'); render(); },
+    swap: () => { const id = S.at; log('You', `Dropped “${T[cur().topic].title}”`); S[id] = fresh(); render({ move: true }); },
+    approve: () => {
+      const p = cur(); if (!checkOf(S.at).ok) return;
+      p.editing = false; p.text = p.text.trim(); p.stage = 'approved';
+      log('You', `Approved ${SL[S.at].day}’s ${SL[S.at].channel} post`); log('Engine', `Scheduled it for ${SL[S.at].day}, ${SL[S.at].time}`); render({ move: true });
+    },
+    undo: () => { cur().stage = 'draft'; log('You', `Took back ${SL[S.at].day}’s post`); log('Engine', 'Removed it from the schedule'); render({ move: true }); toast('Taken back. It’s off the schedule.'); },
+    restart: () => { clearInterval(timer); reset(); go('mon'); },
+  };
+  // One draft is written at a time, so finish any that is still being written elsewhere.
+  function finishWriting() {
+    IDS.forEach((id) => { const p = S[id]; if (p.stage !== 'writing') return; clearInterval(timer); p.stage = 'draft'; p.text = E.draft(p.topic, id, p.asks); log('Engine', `Wrote ${SL[id].day}’s ${SL[id].channel} draft and ran the 4 checks`); });
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b && !b.disabled) act[b.dataset.act](b.dataset.id); });
+  document.addEventListener('input', (e) => { if (e.target.id !== 'edit') return; const p = cur(); p.text = e.target.value; p.edited = true; renderChecks(); });
+  document.addEventListener('submit', (e) => {
+    e.preventDefault(); const v = $('say').value.trim(); if (!v) { $('say').focus(); toast('Write a note first.'); return; }
+    cur().said = v; log('You', `Sent a note: “${v}”`); render(); toast('Note saved in the log.');
+  });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (SL[h] && h !== S.at) go(h); });
+
+  reset(); const h = location.hash.slice(1); if (SL[h]) S.at = h; render();
+})();
+</script>
+</body>
+</html>
