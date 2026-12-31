@@ -421,13 +421,17 @@
   const film = $('#film'), video = $('video', film);
   const FILMS = 'https://gavira-systems.github.io/gavira-finance-demos/films/';
   $$('[data-film]').forEach((b) => b.addEventListener('click', () => {
-    video.poster = `img/${b.dataset.film}-poster.jpg`;
-    video.src = `${FILMS}${b.dataset.film}.mp4`;
+    // The finance films live with their desks. The rest are here; some are tall, and some have a phone cut.
+    const own = 'tall' in b.dataset || 'phone' in b.dataset, phone = 'phone' in b.dataset && docW() < 700;
+    const name = b.dataset.film + (phone ? '-phone' : '');
+    film.classList.toggle('tall', phone || 'tall' in b.dataset);
+    video.poster = `img/${name}-poster.jpg`;
+    video.src = `${own ? 'films/' : FILMS}${name}.mp4`;
     film.showModal(); video.play().catch(() => {});
   }));
   $('.close', film).addEventListener('click', () => film.close());
   film.addEventListener('click', (e) => { if (e.target === film) film.close(); });
-  film.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
+  film.addEventListener('close', () => { if (film.open) return; /* another film is already playing */ video.pause(); video.removeAttribute('src'); video.load(); });
 
   // ---------- the real screen behind a tool: a phone gets the phone screen ----------
   const shot = $('#shot'), shotImg = $('img', shot);

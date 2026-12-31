@@ -9,11 +9,14 @@
 - [AP Desk](https://gavira-systems.github.io/gavira-finance-demos/ap-desk/): supplier invoices read and three-way matched with the purchase order and goods receipt; duplicates caught; MSME payment dates tracked.
 - [IPO Room](https://gavira-systems.github.io/gavira-finance-demos/ipo-room/): DRHP data room with owners and dates, uploads checked for document, year and signature, and a weekly related-party scan.
 
+Content Engine has a film that follows one real GaVira post from topic to schedule, with a person approving it: https://systems.gavira.co.in/films/content.mp4
+
 ## Smaller tools (for everyday work)
 
 - Front Desk, for clinics: enquiries from WhatsApp, Instagram, Google and missed calls in one list, with replies drafted from approved answers. Prototype on sample patients, not connected yet.
 - Founder Desk, for business owners: the one decision to make first, plus leads, money and everything waiting. It never sends anything. Early build on sample data.
-- The Lane, for household bills: bills for several homes in one place, running in the owner's own account. Working build on sample data.
+- The Lane, for household bills: bills for several homes in one place, running in the owner's own account. Working build on sample data. Film: https://systems.gavira.co.in/films/lane.mp4
+- Island Planner, for your own day: a daily planner where finished habits look after an island, with a week view, bills and goals. Working build on sample data. Film: https://systems.gavira.co.in/films/planner.mp4
 - Next Role Finder, for career moves: scans for new roles and scores each out of ten. It never applies or contacts anyone. Working build.
 - [AI Audit](https://www.gavira.co.in/ai-audit): about 4 minutes of questions, then a readiness score and a ranked plan of what to automate first. Live.
 
