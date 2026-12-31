@@ -14,6 +14,8 @@
   const f = (n) => n.toFixed(1);
   const docW = () => document.documentElement.clientWidth;
   const narrow = () => docW() < 1000;
+  // Up to 700px the opening is one column; wider than that its scroll cue sits on the right.
+  const stacked = () => matchMedia('(max-width: 700px)').matches;
   const gutter = () => parseFloat(getComputedStyle($('.wrap')).paddingLeft);
 
   // ---------- line art, with a caption under each drawing ----------
@@ -89,11 +91,12 @@
     if (kind === 'edge') {
       // The thread comes in from the left edge, the way the signature's pen did, along the line it underlines.
       const r = [...$('[data-thread="under"]').getClientRects()].pop();
-      const y = narrow() ? r.top + scrollY - 24 : r.bottom + scrollY - r.height * 0.1;
+      const y = stacked() ? r.top + scrollY - 24 : r.bottom + scrollY - r.height * 0.1;
       const c = { x: -12, y };
       return { a: c, b: c, d: '', in: RIGHT, out: RIGHT, nobow: true };
     }
-    if (kind === 'under' && !flat) {
+    if (kind === 'under' && !stacked()) {
+      // Underlining the headline takes the thread to the cue on the right, clear of the name below.
       const r = [...el.getClientRects()].pop(), l = r.left + scrollX - 8, rt = r.right + scrollX + 12, y = r.bottom + scrollY - r.height * 0.1;
       return { a: { x: l, y }, b: { x: rt, y: y - 3 }, d: ` Q ${f((l + rt) / 2)} ${f(y + 9)}, ${f(rt)} ${f(y - 3)}`, in: RIGHT, out: RIGHT, room: 0.25 };
     }
